@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skin Loadout Picker</title>
+<meta name="description" content="Free fan-made guide: find a weapon skin, set a budget and total up a loadout. Works offline once installed.">
+<meta name="theme-color" content="#1a0d10">
+<meta name="apple-mobile-web-app-title" content="Skin Picker">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#150c0e);--ink:light-dark(#1a0d10,#f8eff0);--soft:light-dark(#6a5358,#c4abb0);--line:light-dark(#e3d5d7,#43292e);--panel:light-dark(#f7eeef,#231518);--red:#ff4655;--dark:#1a0d10}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,52px)}h2{font-size:clamp(30px,4.5vw,40px)}h3{font-size:23px}
+p{margin:0;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,56px) max(16px,calc((100vw - 1200px)/2))}
+button,input{font:inherit}button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.find{background:var(--dark);color:#fff;position:sticky;top:0;z-index:5;padding-block:12px}
+.find form{display:flex;gap:8px}
+.find input{flex:1;height:48px;padding:0 14px;border:0;border-radius:3px;background:#fff;color:#1a0d10;font-size:17px}
+.find input::placeholder{color:#6a5358}.find input::-webkit-search-cancel-button{display:none}
+.find form button{background:var(--red);color:var(--dark);border:0;border-radius:3px;padding:0 18px;font-weight:600}
+#hits{background:var(--bg);color:var(--ink);border-radius:3px;margin-top:10px;padding:4px 16px;max-height:min(60vh,520px);overflow-y:auto}
+#hits .skin:first-of-type{border-top:0}#hits>p{padding:12px 0}
+</style>
+<div class="find band"><form id="sf" role="search"><input type="search" id="q" aria-label="Search for a skin" placeholder="Search a skin, like Reaver or Oni Phantom" autocomplete="off" enterkeyhint="search"><button type="button" id="qx" hidden>Clear search</button><button type="button" id="inst" hidden>Install app</button></form><div id="hits" aria-live="polite" hidden></div><p id="ios" hidden style="padding-top:10px"></p></div>
+<style>
+.hero{background:var(--red);color:var(--dark);display:grid;gap:18px;overflow:hidden}
+.hero svg{width:100%;max-height:330px;display:block}
+.hero .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 40px;align-items:end}
+.hero p{font-size:17px;font-weight:500}
+.night{background:var(--dark);color:#fff;padding-block:18px}
+.night p{max-width:none}
+</style>
+<header class="hero band">
+<h1>If you buy one skin, get the Gaia’s Vengeance Vandal</h1>
+<svg viewBox="0 0 1000 300" role="img" aria-label="Drawing of a generic rifle">
+<path d="M0 250 1000 190V300H0Z" fill="#e53343"/>
+<g fill="#1a0d10"><path d="M40 118 210 104 232 122 300 122V176L214 182 150 214 52 222Z"/><path d="M286 96H640V178H286Z"/><path d="M630 108H846V160H630Z"/><path d="M846 124H966V143H846Z"/><path d="M936 114H978V153H936Z"/><path d="M330 172H398L372 272H304Z"/><path d="M470 172H562Q568 232 604 278L524 294Q478 240 470 172Z"/><path d="M330 74H404V98H330ZM796 78H812V110H796Z"/></g>
+<g fill="none" stroke="#1a0d10" stroke-width="9"><path d="M398 176Q402 218 446 214 470 210 472 178"/></g>
+<g fill="#fff"><path d="M306 108H620V120H306Z"/><path d="M654 118H700L690 132H644ZM716 118H762L752 132H706ZM778 118H824L814 132H768Z"/><path d="M66 134 200 122 208 134 70 148Z"/></g>
+<g fill="#ff4655"><path d="M424 134H560L550 156H414Z"/><path d="M492 200 556 196 560 208 494 213ZM502 230 568 224 574 236 508 243Z"/></g>
+</svg>
+<div class="row"><p>It drew 210 pro selections at Champions 2026, second among Vandals. The only one ahead, Champions 2021, was a limited event skin. It also makes the top tier of both lists checked here.</p>
+<p><span class="num" style="font-size:52px;line-height:1">1,775 VP</span><br>The standard Premium price, and cheaper than most of its rivals.</p></div>
+</header>
+<div class="night band"><p id="nm"><strong>The Night Market ends on 28 December.</strong> Open it before it closes and compare your six offers with the picks below.</p></div>
+
+<style>
+.tool{display:grid;gap:20px}
+.guns{display:flex;flex-wrap:wrap;gap:8px}
+.guns button,.seg button{border:1px solid var(--line);background:transparent;color:inherit;padding:0 14px;border-radius:3px;font-weight:600}
+.guns button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--dark)}
+.lim{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}.lim input{flex:1 1 220px;max-width:420px;height:44px;accent-color:var(--red)}
+.cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.skin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:16px 0;border-top:1px solid var(--line);align-items:center}
+.skin .num{font-size:24px;text-align:right;white-space:nowrap}
+.skin p{font-size:15px;color:var(--soft)}
+.skin button,.act button{background:var(--ink);color:var(--bg);border:0;border-radius:3px;padding:0 16px;font-weight:600}
+.skin button.on{background:var(--red);color:var(--dark)}
+.cart{background:var(--panel);padding:22px;border-radius:4px;display:grid;gap:12px}
+.cart ul{list-style:none;margin:0;padding:0}.cart li{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.cart li span{flex:1}.cart li button{background:none;border:0;color:inherit;text-decoration:underline;padding:0 4px;font-size:14px}
+.act{display:flex;flex-wrap:wrap;gap:8px}.act .b{background:none;color:inherit;border:1px solid var(--soft)}
+#sum{font-size:44px;line-height:1}
+.small{font-size:14px;color:var(--soft)}
+</style>
+<main>
+<section class="tool band">
+<h2>Pick by weapon and build a loadout</h2>
+<div class="guns" id="guns" role="group" aria-label="Weapon"></div>
+<div class="lim"><label for="max">Most I’d pay for one skin</label><input type="range" id="max" min="1775" max="5350" step="25"><b id="maxv"></b></div>
+<div class="cols"><div id="list" aria-live="polite"></div>
+<aside class="cart"><h3>Your loadout</h3><ul id="cart"></ul><div><div class="num" id="sum"></div><p class="small" id="usd"></p></div>
+<div class="act"><button id="rec">Load the suggested five</button><button class="b" id="clr">Clear</button></div>
+<p class="small">The suggested five fit inside one 11,000 VP pack. This list is saved in your browser only.</p></aside></div>
+<p class="small">Prices are per base skin, before upgrades. Outlaw and Warden Prime prices are expected, not confirmed by Riot. The Bandit has no entry because the sources gave no reliable ranking for it.</p>
+</section>
+
+<style>
+.pros{background:var(--panel);display:grid;gap:18px}.seg{display:flex;flex-wrap:wrap;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(110px,210px) minmax(0,1fr) 44px;gap:12px;align-items:center;padding:5px 0}
+.bar i{display:block;height:24px;background:var(--ink)}.bar.t i{background:var(--red)}.bar b{text-align:right;font-size:20px}
+</style>
+<section class="pros band">
+<h2>What pros picked at Champions 2026</h2>
+<div class="seg" id="seg" role="group" aria-label="Chart weapon"></div>
+<div id="bars"></div>
+<p class="small">Red bars are skins priced at 1,775 VP, or 3,550 VP for a melee. Counts were published by TopUpLive, a VP seller, which doesn’t say how they were collected. Treat them as a guide.</p>
+</section>
+
+<style>
+.now{display:grid;gap:22px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 48px}
+.two>div{display:grid;gap:8px;align-content:start}.big{font-size:38px;line-height:1}
+.tips{background:var(--red);color:var(--dark);display:grid;gap:22px}.tips .big{font-size:46px}
+footer li{margin:6px 0}footer ul{padding-left:20px;margin:10px 0 0}
+</style>
+<section class="now band"><h2>In the store in December 2026</h2><div class="two">
+<div><h3>Prime 3.0</h3><div class="num big">About 7,100 VP</div><p>Out since 1 December: Outlaw, Warden, Bulldog, Ghost and a kunai melee, with blue, orange and yellow variants. Worth it mainly if you use the Warden or Outlaw, which have few good skins.</p></div>
+<div><h3>Run It Back // Year End</h3><div class="num big">12,650 VP bought singly</div><p>Expected from 17 December: Mystbloom Phantom, Glitchpop Bulldog, Singularity Ares, Reaver Ghost and SplashX Gloves. Riot’s bundle price wasn’t published in the sources; a usual 20% discount would make it 10,120 VP. Best for the Phantom.</p></div>
+</div></section>
+
+<section class="tips band"><h2>Before you spend</h2><div class="two">
+<div><div class="num big">1,775 VP</div><p>Premium is the value tier: many of the best-rated skins cost this. Paying 2,175 VP or more is mostly for a particular theme.</p></div>
+<div><div class="num big">10–49% off</div><p>The usual Night Market discount. Select, Deluxe and Premium guns can appear; Ultra and most Exclusive skins don’t. Offers can’t be rerolled.</p></div>
+<div><div class="num big">10 + 15 Radianite</div><p>Upgrades usually cost 10 points per level, and colour variants 15 each. Sounds, animations and finishers are often locked behind levels, so save Radianite for your main gun.</p></div>
+<div><div class="num big">Never needed</div><p>Skins don’t raise your damage or accuracy. Watch a video of the sound and finisher first, because that is what you’ll notice every round.</p></div>
+</div></section>
+</main>
+<footer class="band"><h3>Sources, checked 28 December 2026</h3><ul class="small">
+<li>Prices: <a href="https://dotesports.com/valorant/news/how-much-every-skin-valorant">Dot Esports cost list</a>, <a href="https://www.pcgamesn.com/valorant/skins">PCGamesN</a>, <a href="https://support-valorant.riotgames.com/hc/en-us/articles/360048520913-Price-Tiers-for-Skins-in-VALORANT">Riot price tiers</a></li>
+<li>Pro picks: TopUpLive <a href="https://www.topuplive.com/news/valorant-vandal-skin-rank.html">Vandal</a>, <a href="https://www.topuplive.com/news/valorant-phantom-skin-rank.html">Phantom</a>, <a href="https://www.topuplive.com/news/valorant-knife-skin-rank.html">melee</a></li>
+<li>Opinion lists: <a href="https://dotesports.com/valorant/news/valorant-skins-tier-list-best-to-worst">Dot Esports S-tier</a> (October 2024, so it misses newer skins), <a href="https://www.gamsgo.com/blog/best-valorant-skins">GamsGo tiers</a> (2026, also sells VP)</li>
+<li>Store: <a href="https://dotesports.com/valorant/news/valorant-prime-3-0-bundle">Prime 3.0</a>, <a href="https://www.gamermarkt.com/blog/valorant-run-it-back-skins-year-end/">Run It Back</a>, <a href="https://www.valorantbpc.com/night-market/">Night Market</a>, <a href="https://www.strafe.com/articles/read/the-ultimate-guide-to-earning-radianite-in-valorant/">Radianite</a></li>
+</ul><p class="small" style="margin-top:12px">Unofficial, free fan guide to skins in VALORANT. Skin Loadout Picker was created under Riot Games' “Legal Jibber Jabber” policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project. Prices and store details were checked on 28 December 2026 and may have changed.</p></footer>
+
+<script>{
+// [skin, VP, pro selections, Dot S-tier, GamsGo tier, note]
+const S={
+Vandal:[["Gaia’s Vengeance",1775,210,1,"T0"],["Reaver",1775,0,1,"T0.5","Low, heavy sound"],["Prime",1775,0,1,"T0.5","Crisp sound, slim model"],["Forsaken",1775,0,1,"T1","Dark styling, deeper sound"],["Prelude to Chaos",2175,196,0,""],["RGX 11z Pro",2175,92,1,"","Lighting you can change"],["Primordium",2175,74,0,"T0.5","Heavier, bulkier feel"],["Kuronami",2375,34,1,"T0","Storm effects, clean screen"],["Champions 2021",2675,234,1,"T0","Limited event skin"]],
+Phantom:[["Recon",1775,326,1,"T0","Military look, very little visual noise"],["Oni",1775,68,1,"T0","Slim and clean in fights"],["Ion",1775,0,1,""],["Reaver",1775,0,1,""],["Mystbloom",2175,56,0,"T1","Floral finisher; in Run It Back, December 2026"],["Champions 2026",2675,213,0,"T0.5","Limited event skin"]],
+Operator:[["Forsaken",1775,0,1,"T0","Dramatic, but a plain scope view"],["Ion",1775,0,1,"T0.5","Clean, covers little of the screen"],["Reaver",1775,0,1,"T0.5","Heavy shot feedback"],["Mystbloom",2175,0,1,""],["Araxys",2175,0,1,"","Alien-tech theme"]],
+Sheriff:[["Ion",1775,0,1,"","Clean white sci-fi look"],["Singularity",2175,0,0,"T0","Sharp sound, dramatic kill effect"],["Mystbloom",2175,0,0,"T0.5","Custom reload"],["Neo Frontier",2175,0,1,""],["Kuronami",2375,0,1,"T1","Quick feedback"]],
+Melee:[["Prime//2.0 Karambit",3550,83,0,"T0.5","Spin inspect, plain colours"],["Soulstrife Scythe",3550,50,0,""],["Xenohunter Knife",3550,0,1,"T0.5","Simple tactical knife"],["Singularity Butterfly Knife",4350,0,0,"T0","Quick, popular spin"],["Reaver Karambit",4350,0,1,"T1","Sharp pullout"],["RGX 11z Pro Firefly",4350,0,1,""],["Kuronami no Yaiba",5350,0,1,"T0","Dual blades"],["Onimaru Kunitsuna",5350,0,1,"T0.5","Long katana, slow draw"],["Champions 2026 Fan",5350,114,0,"T1","Limited event skin"]],
+Ghost:[["Sovereign",1775,0,1,"","White and gold"],["Reaver",1775,0,1,"","In Run It Back, December 2026"],["Gaia’s Vengeance",1775,0,1,""]],
+Classic:[["Prime",1775,0,1,""],["Glitchpop",2175,0,1,""],["RGX 11z Pro",2175,0,1,""],["Spectrum",2675,0,1,""]],
+Spectre:[["Reaver",1775,0,1,""],["Prime",1775,0,1,""],["Kuronami",2375,0,1,"T0","Compact, calmer sound"],["Evori Dreamwings",2475,0,1,"T0.5","Light feel, bright effects"]],
+Guardian:[["Sovereign",1775,0,0,"T0","Restrained effects, refined sound"],["Prime",1775,0,0,"T0.5","Open sight picture"],["Reaver",1775,0,1,"T1","Dark and weighty"],["Gaia’s Vengeance",1775,0,1,""]],
+Bulldog:[["Glitchpop",2175,0,1,"","In Run It Back, December 2026"],["Protocol 781-A",2475,0,1,""],["Radiant Entertainment System",2975,0,1,"","Retro arcade theme"]],
+Marshal:[["Sovereign",1775,0,1,""],["Neo Frontier",2175,0,1,""]],
+Outlaw:[["Prime",1775,0,0,"","New in December, expected price"],["RGX 11z Pro",2175,0,1,""]],
+Warden:[["Prime",1775,0,0,"","New in December, expected price"]],
+Judge:[["Sovereign",1775,0,1,""],["Mystbloom",2175,0,1,""],["Glitchpop",2175,0,1,""]],
+Bucky:[["Ion",1775,0,1,""],["Prime//2.0",1775,0,1,""],["Overdrive",2175,0,1,""]],
+Stinger:[["Overdrive",2175,0,1,""],["Prelude to Chaos",2175,0,1,""]],
+Ares:[["Ion",1775,0,1,""],["Gaia’s Vengeance",1775,0,1,""],["Magepunk",1775,0,1,""]],
+Odin:[["Prime//2.0",1775,0,1,""],["BlastX",2175,0,1,""],["Evori Dreamwings",2475,0,1,""]],
+Shorty:[["Araxys",2175,0,1,""],["Prelude to Chaos",2175,0,1,""]],
+Frenzy:[["Glitchpop",2175,0,1,""],["Elderflame",2475,0,1,""]]};
+const P={Vandal:[["Champions 2021",234],["Gaia’s Vengeance",210,1],["Prelude to Chaos",196],["RGX 11z Pro",92],["Primordium",74],["Glitchpop 2.0",63],["CYRAX",47],["Aemondir",35,1],["Kuronami",34],["Imperium",33]],
+Phantom:[["Recon",326,1],["Champions 2026",213],["Helix",72],["Oni",68,1],["Radiant Ent. System",58],["Mystbloom",56],["Primordium",54],["Nocturnum",53],["Champions 2024",48],["Protocol 781-A",24]],
+Melee:[["Champions 2026",114],["Prime//2.0",83,1],["Champions 2021",63],["Soulstrife",50,1],["Sovereign",21,1],["Rogue",21],["Reaver 3.0",13],["Aeris",12],["Glitchpop 1.0",12],["Champions 2025",12]]};
+const REC=["Vandal|Gaia’s Vengeance","Phantom|Recon","Operator|Forsaken","Sheriff|Ion","Melee|Prime//2.0 Karambit"];
+const $=i=>document.getElementById(i),f=n=>n.toLocaleString("en-US");
+const find=k=>{const [w,s]=k.split("|");return (S[w]||[]).find(x=>x[0]===s)};
+let st={w:"Vandal",max:5350,cart:REC.slice()},pw="Vandal";
+try{const o=JSON.parse(localStorage.getItem("skins1"));if(o&&S[o.w]&&Array.isArray(o.cart))st={w:o.w,max:+o.max||5350,cart:o.cart.filter(find)}}catch(e){}
+const save=()=>{try{localStorage.setItem("skins1",JSON.stringify(st))}catch(e){}};
+const label=(w,s)=>w==="Melee"?s:s+" "+w;
+const row=(w,[s,v,p,d,g,n])=>{const k=w+"|"+s,on=st.cart.includes(k),e=[p?p+" pro selections":"",d?"Dot Esports S-tier":"",g?"GamsGo "+g:""].filter(Boolean).join(", ");
+  return `<div class="skin"><div><h3>${label(w,s)}</h3><p>${[n,e].filter(Boolean).join(". ")}</p><a class="small" href="https://www.youtube.com/results?search_query=${encodeURIComponent("valorant "+label(w,s)+" skin showcase")}">Find a video</a></div><div><div class="num">${f(v)} VP</div><button data-k="${k}" class="${on?"on":""}" aria-label="${on?"Remove":"Add"} ${label(w,s)}">${on?"Added":"Add"}</button></div></div>`};
+const esc=t=>t.replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),norm=t=>t.toLowerCase().replace(/[’'`]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const ALL=Object.entries(S).flatMap(([w,l])=>l.map(x=>[w,x,norm(label(w,x[0])+" "+w+(w==="Melee"?" knife":""))]));
+function search(){const q=$("q").value.trim(),t=norm(q).split(" ").filter(Boolean);$("hits").hidden=$("qx").hidden=!q;if(!q){$("hits").innerHTML="";return}
+ const h=t.length?ALL.filter(a=>t.every(x=>a[2].includes(x))):[];
+ $("hits").innerHTML=h.length?`<p class="small">${h.length} ${h.length===1?"skin":"skins"} found</p>`+h.map(a=>row(a[0],a[1])).join(""):`<p>“${esc(q)}” isn’t in this guide, which covers ${ALL.length} top picks and not every skin in the game. <a href="https://www.youtube.com/results?search_query=${encodeURIComponent("valorant "+q+" skin showcase")}">Look for a video of it</a></p>`}
+function draw(){
+ $("guns").innerHTML=Object.keys(S).map(w=>`<button data-w="${w}" aria-pressed="${w===st.w}">${w}</button>`).join("");
+ $("max").value=st.max;$("maxv").textContent=f(st.max)+" VP";
+ const r=S[st.w].filter(x=>x[1]<=st.max);
+ $("list").innerHTML=r.map(x=>row(st.w,x)).join("")||`<p>Nothing under that limit for the ${st.w}. Raise it to at least ${f(Math.min(...S[st.w].map(x=>x[1])))} VP.</p>`;
+ let t=0;$("cart").innerHTML=st.cart.map(k=>{const [w,s]=k.split("|"),x=find(k);t+=x[1];return `<li><span>${label(w,s)}</span><b class="num">${f(x[1])}</b><button data-k="${k}" aria-label="Remove ${label(w,s)}">Remove</button></li>`}).join("")||"<li><span>Nothing yet. Add a skin from the list.</span></li>";
+ $("sum").textContent=f(t)+" VP";$("usd").textContent=t?`About $${Math.round(t*99.99/11000)} at the US rate for the largest pack, 11,000 VP for $99.99. Your region may differ.`:"";
+}
+function bars(){$("seg").innerHTML=Object.keys(P).map(w=>`<button data-p="${w}" aria-pressed="${w===pw}">${w}</button>`).join("");const m=P[pw][0][1];$("bars").innerHTML=P[pw].map(([s,n,t])=>`<div class="bar ${t?"t":""}"><span>${s}</span><i style="width:${n/m*100}%"></i><b class="num">${n}</b></div>`).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const {w,k,p}=b.dataset;
+ if(p){pw=p;bars();$("seg").querySelector(`[data-p="${p}"]`).focus();return}
+ if(w)st.w=w;else if(k)st.cart=st.cart.includes(k)?st.cart.filter(x=>x!==k):[...st.cart,k];else if(b.id==="rec")st.cart=REC.slice();else if(b.id==="clr")st.cart=[];
+ const inHits=k&&b.closest("#hits");if(b.id==="qx"){$("q").value="";search();$("q").focus();return}
+ draw();search();save();if(inHits)[...$("hits").querySelectorAll("[data-k]")].find(x=>x.dataset.k===k)?.focus();if(w)$("guns").querySelector(`[data-w="${w}"]`).focus()});
+$("max").addEventListener("input",e=>{st.max=+e.target.value;draw();save()});
+const end=new Date("2026-12-29T01:00:00Z");
+$("nm").innerHTML=Date.now()<end?`<strong>The Night Market is about to close.</strong> One tracker lists the end as ${end.toLocaleString("en-GB",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})} your time. Check the timer in the game, then compare your six offers with the picks below.`:`<strong>The December Night Market has closed.</strong> No date for the next one had been announced when this was checked.`;
+$("q").addEventListener("input",()=>{search();$("hits").scrollTop=0});
+$("q").addEventListener("keydown",e=>{if(e.key==="Escape"){$("q").value="";search()}});
+$("sf").addEventListener("submit",e=>{e.preventDefault();search()});
+draw();bars();
+}</script>
+<script>{
+const b=document.getElementById("inst"),h=document.getElementById("ios");let ev;
+const app=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;b.hidden=false});
+addEventListener("appinstalled",()=>{b.hidden=true;h.hidden=true});
+if(ios&&!app)b.hidden=false;
+b.addEventListener("click",async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;b.hidden=true}else{h.textContent="On iPhone or iPad: tap the Share button, then Add to Home Screen.";h.hidden=!h.hidden}});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(console.error);
+}</script></body></html>
