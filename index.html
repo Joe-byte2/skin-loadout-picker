@@ -36,7 +36,7 @@ button,input{font:inherit}button{cursor:pointer;min-height:44px}
 #hits{background:var(--bg);color:var(--ink);border-radius:3px;margin-top:10px;padding:4px 16px;max-height:min(60vh,520px);overflow-y:auto}
 #hits .skin:first-of-type{border-top:0}#hits>p{padding:12px 0}
 </style>
-<div class="find band"><form id="sf" role="search"><input type="search" id="q" aria-label="Search for a skin" placeholder="Search a skin, like Reaver or Oni Phantom" autocomplete="off" enterkeyhint="search"><button type="button" id="qx" hidden>Clear search</button><button type="button" id="inst" hidden>Install app</button></form><div id="hits" aria-live="polite" hidden></div><p id="ios" hidden style="padding-top:10px"></p></div>
+<div class="find band"><form id="sf" role="search"><input type="search" id="q" aria-label="Search for a skin" placeholder="Search a skin, like Reaver or Oni Phantom" autocomplete="off" enterkeyhint="search"><button type="button" id="qx" hidden>Clear search</button><button type="button" id="inst" aria-expanded="false" aria-controls="ios">Download app</button></form><div id="hits" aria-live="polite" hidden></div><div id="ios" hidden style="padding:12px 0 4px"></div></div>
 <style>
 .hero{background:var(--red);color:var(--dark);display:grid;gap:18px;overflow:hidden}
 .hero svg{width:100%;max-height:330px;display:block}
@@ -191,12 +191,16 @@ $("sf").addEventListener("submit",e=>{e.preventDefault();search()});
 draw();bars();
 }</script>
 <script>{
-const b=document.getElementById("inst"),h=document.getElementById("ios");let ev;
-const app=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;b.hidden=false});
-addEventListener("appinstalled",()=>{b.hidden=true;h.hidden=true});
-if(ios&&!app)b.hidden=false;
-b.addEventListener("click",async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;b.hidden=true}else{h.textContent="On iPhone or iPad: tap the Share button, then Add to Home Screen.";h.hidden=!h.hidden}});
+const b=document.getElementById("inst"),h=document.getElementById("ios"),ua=navigator.userAgent;let ev;
+const app=matchMedia("(display-mode: standalone)").matches||navigator.standalone||location.protocol==="file:";
+const ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const how=ios?"Tap the Share button, then Add to Home Screen.":/Android/.test(ua)?"Open the browser menu, then tap Install app or Add to Home screen.":/Edg\//.test(ua)?"Open the ... menu in Edge, choose Apps, then Install this site as an app.":/OPR\/|Firefox\/|Claude\//.test(ua)?"This browser may not install web apps. Open this page in Chrome or Edge, or download the file below.":/Chrome\//.test(ua)?"Click the install icon at the right end of the address bar. If it isn't there, open the menu at the top right, then Cast, save and share, then Install page as app.":/Safari\//.test(ua)?"In the menu bar, choose File, then Add to Dock.":"Open this page in Chrome or Edge to install it.";
+h.innerHTML='<p><b>Install it as an app.</b> <span></span></p><p style="margin:10px 0 4px"><b>Or save a copy.</b> The file opens in any browser, but it won’t update.</p><a href="index.html" download="Skin Loadout Picker.html" style="display:inline-block;padding:10px 16px;background:#fff;color:#1a0d10;border-radius:3px;font-weight:600">Download file</a>';
+h.querySelector("span").textContent=how;
+const open=o=>{h.hidden=!o;b.setAttribute("aria-expanded",o)};
+if(app)b.hidden=true;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e});
+addEventListener("appinstalled",()=>{b.hidden=true;open(false)});
+b.addEventListener("click",async()=>{if(!ev)return open(h.hidden);const e=ev;ev=null;e.prompt();if((await e.userChoice).outcome!=="accepted")open(true)});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(console.error);
 }</script></body></html>
